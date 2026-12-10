@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Mensagens Flash (Sucesso / Erro) -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+  {% if session['is_admin'] %}
+<h2>Painel de Administração</h2>
+
+<div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+  <div class="card">
+    <h3>Total de Livros</h3>
+    <p style="font-size: 2rem; font-weight: bold;">{{ stats.total_livros }}</p>
+  </div>
+  <div class="card">
+    <h3>Utilizadores</h3>
+    <p style="font-size: 2rem; font-weight: bold;">{{ stats.total_utilizadores }}</p>
+  </div>
+  <div class="card">
+    <h3>Empréstimos Ativos</h3>
+    <p style="font-size: 2rem; font-weight: bold;">{{ stats.emprestimos_ativos }}</p>
+  </div>
+  <div class="card">
+    <h3>Multas por Pagar</h3>
+    <p style="font-size: 2rem; font-weight: bold;">{{ stats.multas_pendentes }}</p>
+  </div>
+  <br>
+  <div class="card">
+    <h3>Melhor Classificado</h3>
+    <p style="font-size: 1.3rem; font-weight: bold; color: #2e7d32;">{{ stats.melhor_livro }}</p>
+   </div>
+   <div class="card">
+    <h3>Pior Classificado</h3>
+    <p style="font-size: 1.3rem; font-weight: bold; color: #c62828;">{{ stats.pior_livro }}</p>
+</div>
+
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 2rem;">
+    
+    <!-- Histograma de Feedback -->
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3>Distribuição de Avaliações</h3>
+            <select id="filtroLivro" style="padding: 0.4rem; border-radius: 4px;">
+                <option value="global">Global (Todos os livros)</option>
+                {% for livro in livros %}
+                    <option value="{{ livro.id_livro }}">{{ livro.titulo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="card">
+    {% if grafico_hist %}
+        <img id="imgHistograma" src="data:image/png;base64,{{ grafico_hist }}" alt="Histograma de Feedback" style="width: 100%; height: auto;">
+        {% else %}
+       Não existem resultados disponíveis.
+    {% endif %}
+</div>
+    </div>
+
+    <!-- Gráfico Circular -->
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">Estado dos Empréstimos</h3>
+        <div class="card">
+    {% if grafico_pie %}
+        <img src="data:image/png;base64,{{ grafico_pie }}" alt="Estado dos Empréstimos" style="width: 100%; height: auto;">
+    {% endif %}
+</div>
+    </div>
+
+</div>
+  {% else %}
+
+
+  {% endif %}
+<script src="../static/js/dashboard/stats.js"></script>
+<script src="../static/js/dashboard/perfil.js"></script>
+
+{% endblock %}

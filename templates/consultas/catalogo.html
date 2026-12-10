@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="../static/css/catalogo.css">
+
+<div class="dashboard-header">
+    <div>
+        <h2>Catálogo da Biblioteca</h2>
+        <p>Foram encontrados <strong>{{ total_books }}</strong> livro(s).</p>
+    </div>
+</div>
+<!-- Barra de Filtros -->
+<form method="GET" action="{{ url_for('catalogo.catalogo') }}" class="filter-bar">
+    <input type="text" name="search" placeholder="Pesquisar título ou autor..." value="{{ search }}">
+    
+    <select name="category" id="category-select">
+        <option value="">Todas as Categorias</option>
+        {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+    </select>
+    
+
+    <select name="subcategory" id="subcategory-select" {% if not selected_category %}disabled{% endif %}>
+    <option value="">Todas as subcategorias</option>
+    {% for sub in subcatgories %}
+        <option value="{{ sub['nome'] }}" data-parent="{{ sub['categoria_pai'] }}"
+            {% if request.args.get('subcategory') == sub['nome'] %}selected{% endif %}>
+            {{ sub['nome'] }}
+        </option>
+    {% endfor %}
+</select>
+
+    <label class="checkbox-label">
+        <input type="checkbox" name="available" value="1" {% if available_only == '1' %}checked{% endif %}>
+        Apenas disponíveis
+    </label>
+
+    <button type="submit" class="btn-filter">Filtrar</button>
+    <a href="{{ url_for('catalogo.catalogo') }}" class="btn btn-outline">Limpar</a>
+</form>
+
+{% if books %}
+    <div class="books-grid">
+        {% for book in books %}
+            <div class="book-card">
+                <!-- Imagem da Capa -->
+                <div class="book-cover">
+                    {% if book['capa'] %}
+                        <img src="{{ book['capa'] }}" alt="Capa de {{ book['titulo'] }}">
+                    {% else %}
+                        <!-- Imagem padrão caso o livro não tenha capa registada -->
+                        <img src="{{ url_for('static', filename='imagens/default.avif') }}" alt="Sem capa">
+                    {% endif %}
+                </div>
+
+                <!-- Informações do Livro -->
+                <div class="book-info">
+                    <div class="book-meta-top">
+                        <span class="badge">{{ book['categoria'] }}</span>
+                         <span class="badge">{{ book['subcategoria'] }}</span>
+                        <span class="book-year">{{ book['ano'] }}</span>
+                    </div>
+
+                    <h3 class="book-title">{{ book['titulo'] }}</h3>
+                    <p class="book-isbn">Autor: {{ book['autor'] }}</p>
+                      <p class="book-isbn">Editora: {{ book['editora'] }}</p>
+                     <p class="book-isbn">Nº Examplares: {{book['copias_disponiveis']}} disponiveis</p>
+
+                    <div class="book-footer">
+        {% if book['disponivel'] %}
+  <span class="status status-available">Disponível</span>
+
+  <!-- Botão que abre o pop-up de confirmação -->
+  <button type="button" class="btn-requisitar" 
+          onclick="iniciarRequisicao('{{ url_for('emprestimos.requisitar', book_id=book['id_livro']) }}', '{{ book['titulo']|escape }}')">
+    Requisitar
+  </button>
+{% else %}
+  <span class="status status-unavailable">Indisponível</span>
+{% endif %}
+
+</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <!-- Paginação (mantém-se igual) -->
+    <div class="pagination">
+        {% if page > 1 %}
+            <a href="{{ url_for('catalogo.catalogo', page=page-1, search=search, category=selected_category, available=available_only) }}" class="btn btn-outline">&laquo; Anterior</a>
+        {% endif %}
+
+        <span class="page-info">Página {{ page }} de {{ total_pages }}</span>
+
+        {% if page < total_pages %}
+            <a href="{{ url_for('catalogo.catalogo', page=page+1, search=search, category=selected_category, available=available_only) }}" class="btn btn-outline">Seguinte &raquo;</a>
+        {% endif %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Nenhum livro corresponde aos critérios de pesquisa.</p>
+    </div>
+{% endif %}
+
+<dialog id="modalRequisicao">
+    <form id="formRequisicao" method="POST" action="">
+        <h3>Confirmar Requisição</h3>
+        <p id="textoConfirmacao"></p>
+
+        <!-- Passo 2: Escolha de data (inicialmente oculto) -->
+        <div id="passoData" class="campo-data" style="display: none;">
+            <label for="data_dev_prev">Data prevista de devolução:</label>
+            <input type="date" id="data_dev_prev" name="data_dev_prev" required>
+        </div>
+
+        <div class="botoes-modal">
+            <button type="button" class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+            <button type="button" class="btn-primario" id="btnProsseguir" onclick="mostrarCampoData()">Prosseguir</button>
+            <button type="submit" class="btn-sucesso" id="btnConfirmarFinal" style="display: none;">Confirmar Requisição</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="../static/js/catalogo/catalogo.js"></script>
+<script src="../static/js/catalogo/modal_catalogo.js"></script>
+
+{% endblock %}
+

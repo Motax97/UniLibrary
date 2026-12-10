@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+<!-- Mensagens Flash (Sucesso / Erro) -->
+<link rel="stylesheet" href="../static/css/perfil.css">
+
+ <form method="POST" action="{{ url_for('perfil.editar_perfil') }}" enctype="multipart/form-data">
+    
+   
+    <div class="profile-pic-section" style="margin-bottom: 20px; display: flex; align-items: center; gap: 15px;">
+        {% if user.foto %}
+            <img id="preview-foto" src="{{ url_for('static', filename='uploads/perfis/' + user.foto) }}" 
+                 alt="Foto de Perfil" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;">
+        {% else %}
+            <img id="preview-foto" src="{{ url_for('static', filename='../static/imagens/perfil.PNG') }}" 
+                 alt="Sem Foto" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;">
+        {% endif %}
+
+        <div>
+            <label for="foto_perfil" class="btn-upload" style="cursor: pointer; color: #2563eb; font-weight: bold;">
+                Alterar / Adicionar Foto
+            </label>
+            <input type="file" id="foto_perfil" name="foto_perfil" accept="image/*" style="display: none;" onchange="previsualizarImagem(event)">
+            
+            {% if user.foto %}
+            <div style="margin-top: 5px;">
+                <label style="color: #dc2626; font-size: 0.9em; cursor: pointer;">
+                    <input type="checkbox" name="remover_foto" value="1"> Remover foto atual
+                </label>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="nome">Nome Completo</label>
+            <input type="text" id="nome" name="nome" value="{{ user.nome }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="num_leitor">Número de Leitor</label>
+            <input type="text" id="num_leitor" value="{{ user.id_requisitante }}" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" value="{{ user.email }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="telemovel">Telefone / Telemóvel</label>
+            <input type="tel" id="telemovel" name="telemovel" value="{{ user.telemovel or '' }}">
+        </div>
+
+       
+        <div class="form-group">
+            <label for="curso">Curso</label>
+            <input type="text" id="curso" value="{{ user.curso or '' }}" readonly>
+        </div>
+
+        <div class="form-group">
+            <label for="vinculo">Vínculo</label>
+            <input type="text" id="vinculo" value="{{ user.vinculo or '' }}" readonly>
+        </div>
+
+        
+        <div class="form-group">
+            <label for="nova_password">Nova Palavra-passe (deixa em branco para manter)</label>
+            <input type="password" id="nova_password" name="nova_password" placeholder="••••••••" onkeyup="verificarRequisitos()">
+            <small id="pass-feedback" style="display: block; margin-top: 4px; color: #666;">
+                Mínimo 8 caracteres, 1 maiúscula, 1 minúscula e 1 carácter especial.
+            </small>
+        </div>
+
+      
+        <div class="form-group">
+            <label for="confirmar_password">Repetir Nova Palavra-passe</label>
+            <input type="password" id="confirmar_password" name="confirmar_password" placeholder="••••••••" onkeyup="verificarRequisitos()">
+            <small id="match-feedback" style="display: block; margin-top: 4px;"></small>
+        </div>
+    </div>
+
+    <button type="submit" class="btn-save">Guardar Alterações</button>
+</form>
+</div>
+<script src="../static/js/perfil.js">
+// Pré-visualização imediata da foto selecionada
+</script>
+
+{% endblock %}

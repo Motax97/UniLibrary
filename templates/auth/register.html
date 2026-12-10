@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="auth-card">
+    <h2>Criar Conta</h2>
+    <form method="POST">
+         <div class="form-group">
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" name="nome" required>
+        </div>
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+
+             <div class="form-group">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+
+         <div class="form-group">
+      <label for="telemovel">Telemóvel</label>
+      <div style="display: flex; gap: 8px;">
+        <select name="indicativo" id="indicativo" style="width: 115px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; background: #fff;">
+          {% for pais in paises %}
+            <option value="{{ pais.indicativo }}" {% if pais.iso == 'PT' %}selected{% endif %}>
+    {{ pais.iso }} ({{ pais.indicativo }})
+</option>
+          {% endfor %}
+        </select>
+        <input type="tel" id="telemovel" name="telemovel_visivel" placeholder="912 345 678" style="flex: 1;" required>
+      </div>
+      <!-- Campo oculto que envia o número completo (+351912345678) para o Flask -->
+      <input type="hidden" id="telemovel_completo" name="telemovel">
+    </div>
+
+         <div class="form-group">
+            <label for="curso">Curso <span style="font-weight: normal; color: #666;">(Opcional)</span></label>
+            <input type="text" id="curso" name="curso" placeholder="Ex: Engenharia Informática">
+        </div>
+        <div class="form-group">
+            <label for="password">Palavra-passe</label>
+            <input type="password" id="password" name="password" required>
+
+              <ul id="password-rules" style="list-style: none; padding-left: 0; font-size: 0.85rem; margin-top: 8px;">
+                <li id="rule-length" class="invalid">✖ Entre 8 e 12 caracteres</li>
+                <li id="rule-upper" class="invalid">✖ Pelo menos uma letra maiúscula</li>
+                <li id="rule-lower" class="invalid">✖ Pelo menos uma letra minúscula</li>
+                <li id="rule-digit" class="invalid">✖ Pelo menos um dígito (0-9)</li>
+                <li id="rule-special" class="invalid">✖ Pelo menos um caráter especial (!@#$%...)</li>
+            </ul>
+        </div>
+
+          <div class="form-group">
+            <label for="confirm_password">Repetir Palavra-passe</label>
+            <input type="password" id="confirm_password" name="confirm_password" required>
+            <small id="match-message" style="display: block; margin-top: 5px; font-size: 0.85rem;"></small>
+        </div>
+
+          <!-- Novo: Vínculo Académico -->
+        <div class="form-group">
+            <label for="vinculo">Vínculo Académico</label>
+            <select id="vinculo" name="vinculo" required>
+                <option value="" disabled selected>Selecione uma opção...</option>
+                <option value="aluno">Aluno</option>
+                <option value="professor">Professor</option>
+            </select>
+        </div>
+
+
+        <button type="submit" class="btn btn-primary btn-block">Registar</button>
+    </form>
+    <p class="auth-footer">Já tem conta? <a href="{{ url_for('auth.login') }}">Inicie sessão</a>.</p>
+</div>
+<style>
+    .valid {
+        color: #198754; /* Verde */
+    }
+    .invalid {
+        color: #dc3545; /* Vermelho */
+    }
+    #submitBtn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+       .iti { width: 100%; }
+</style>
+
+<script src="../static/js/auth/validador.js"></script>
+<script src="https://jsdelivr.net"></script>
+<script src="../static/js/auth/phone.js"></script>
+{% endblock %}

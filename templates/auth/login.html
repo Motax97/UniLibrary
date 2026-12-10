@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-card">
+    <h2>Iniciar Sessão</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="text" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Palavra-passe</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+    </form>
+    <p class="auth-footer">Ainda não tem conta? <a href="{{ url_for('auth.register') }}">Registe-se aqui</a>.</p>
+        <div class="auth-footer">
+    <a href="{{ url_for('auth.recuperar_passe') }}">Esqueceu da passe?</a>
+</div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+    <h1>Explore o Nosso Acervo Literário</h1>
+    <p>Aceda a centenas de obras clássicas, científicas e contemporâneas. Pesquise, filtre por categoria e verifique a disponibilidade em tempo real.</p>
+    <div class="hero-actions">
+        {% if session.get('user_id') %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Aceder ao Catálogo</a>
+        {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Criar Conta Gratuita</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-lg">Já tenho conta</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature-card">
+        <h3>🔍 Pesquisa Rápida</h3>
+        <p>Encontre livros instantaneamente pelo título ou nome do autor.</p>
+    </div>
+    <div class="feature-card">
+        <h3>🏷️ Filtros Inteligentes</h3>
+        <p>Filtre por género literário e veja apenas os exemplares disponíveis.</p>
+    </div>
+    <div class="feature-card">
+        <h3>⚡ Acesso Exclusivo</h3>
+        <p>Área reservada para leitores registados gerirem as suas consultas.</p>
+    </div>
+</section>
+{% endblock %}

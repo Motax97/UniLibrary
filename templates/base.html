@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BiblioTech - Área do Cliente</title>
+    
+    <link rel="stylesheet" href="{{url_for('static',filename='css/base.css')}}">
+</head>
+
+ <!-- Contentor fixo para as mensagens flash -->
+<div id="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-toast alert-{{ category }}">
+                    <span>{{ message }}</span>
+                    <button type="button" class="close-btn" onclick="this.parentElement.remove()">&times;</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<body>
+    <header>
+        <a href="" class="logo"> 📚 BiblioTech </a>
+         <div class="nav-links">
+                {% if session.get('user_id') %}
+                   {% if  user and user.foto %}
+            <img id="preview-foto" src="{{ url_for('static', filename='uploads/perfis/' + user.foto) }}" 
+                 alt="Foto de Perfil" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid #ccc;">
+        {% else %}
+            <img id="preview-foto" src="{{ url_for('static', filename='../static/imagens/perfil.PNG') }}" 
+                 alt="Sem Foto" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid #ccc;">
+        {% endif %}
+                    <span class="user-greeting">Olá, <strong>{{ session['username'] }}</strong></span>
+                    <a href="{{ url_for('catalogo.catalogo') }}">Catálogo</a>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-outline">Sair</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Entrar</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Registar</a>
+                {% endif %}
+            </div>
+    </header>
+    
+<div class="wrapper">
+    {% if session.get('user_id') %}
+    <nav class="sidebar">
+        {% if session.get('is_admin') %}
+            <!-- MENU DO ADMINISTRADOR -->
+            <a href="{{url_for('dashboard.dashboard')}}" class="{{ 'active' if request.endpoint == 'admin_dashboard' else '' }}">
+                📊 Dashboard
+            </a>
+            <a href="{{url_for('admin.admin_livros')}}" class="{{ 'active' if request.endpoint == 'admin_livros' else '' }}">
+                📚 Livros
+            </a>
+            <a href="{{url_for('admin.admin_utilizadores')}}" class="{{ 'active' if request.endpoint == 'admin_utilizadores' else '' }}">
+                👥 Utilizadores
+            </a>
+            <a href="{{url_for('emprestimos.emprestimos')}}" class="{{ 'active' if request.endpoint == 'admin_emprestimos' else '' }}">
+                🔄 Empréstimos
+            </a>
+            <a href="{{url_for('multas.multas')}}" class="{{ 'active' if request.endpoint == 'admin_multas' else '' }}">
+                ⚠️ Multas
+            </a>
+               <a href="{{url_for('pagamentos.pagamentos')}}"> 💳 Pagamentos</a>
+               <a href="{{url_for('feedbacks.feedbacks')}}"> 💬 Feedbacks</a>
+        {% else %}
+            <!-- MENU DO UTILIZADOR NORMAL (O teu código atual) -->
+             <!-- Adicionar dentro do bloco  (Menu do Utilizador Normal) -->
+<a href="{{ url_for('notiff.notificacoes') }}" class="{{ 'active' if request.endpoint == 'notificacoes' else '' }}">
+    🔔 Notificações
+    {% if notif_nao_lidas > 0 %}
+        <span style="background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 12px; margin-left: 5px;">
+            {{ notif_nao_lidas }}
+        </span>
+    {% endif %}
+</a>
+
+            <a href="{{ url_for('perfil.editar_perfil') }}" class="{{ 'active' if request.endpoint == 'perfil' else '' }}">
+                👤 O meu perfil
+            </a>
+            <a href="{{ url_for('emprestimos.emprestimos') }}" class="{{ 'active' if request.endpoint == 'emprestimos' else '' }}">
+                📚 Os meus empréstimos
+            </a>
+            <a href="{{ url_for('catalogo.catalogo') }}" class="{{ 'active' if request.endpoint == 'catalogo' else '' }}">
+                🔍 Catálogo
+            </a>
+            <a href="{{ url_for('multas.multas') }}" class="{{ 'active' if request.endpoint == 'multas' else '' }}">
+                ⚠️ As minhas multas
+            </a>
+            <a href="{{url_for('pagamentos.pagamentos')}}">  💳  Os meus pagamentos </a>
+            <a href="{{url_for('feedbacks.feedbacks')}}"> 💬 Os meus feedbacks</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+</body>
+</html>
+<script src="../static/js/notificacoes.js"></script>

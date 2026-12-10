@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block content %}
+ <link rel="stylesheet" href="../static/css/tabelas.css">
+<div class="main-content">
+    <div class="page-header">
+        <h2>Feedbacks</h2>
+        <p>Gestão e registo de feedbacks da biblioteca.</p>
+    </div>
+
+    <!-- Barra de Ferramentas via Formulário GET -->
+    <form method="get" action="{{ url_for('feedbacks.feedbacks') }}" class="filters-bar">
+        <input type="hidden" name="sort" value="{{ sort_by }}">
+        <input type="hidden" name="dir" value="{{ order }}">
+
+        <div class="filter-group search-group">
+            <label for="searchInput">Pesquisar</label>
+            <input type="text" id="searchInput" name="q" value="{{ search }}" 
+                   placeholder="ID...">
+        </div>
+
+<!-- Filtro Data (de) -->
+<div class="filter-group">
+    <label for="dateFrom">Requisição (de)</label>
+    <input type="date" id="dateFrom" name="data_de" value="{{ data_de }}">
+</div>
+
+<!-- Filtro Data (até) -->
+<div class="filter-group">
+    <label for="dateTo">Requisição (até)</label>
+    <input type="date" id="dateTo" name="data_ate" value="{{ data_ate }}">
+</div>
+
+        <div class="filter-group">
+            <label for="pageSizeSelect">N.º resultados</label>
+            <select id="pageSizeSelect" name="per_page" onchange="this.form.submit()">
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                <option value="25" {% if per_page == 25 %}selected{% endif %}>25</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+            </select>
+        </div>
+
+      <div class="filter-group filter-actions">
+    <button type="submit" class="btn-edit">Filtrar</button>
+    <a href="{{ url_for('feedbacks.dar_feedback') }}" id="clearFilters" class="btn-clear">Limpar</a>
+</div>
+
+    </form>
+    <!-- Tabela -->
+    <div class="table-container">
+        <table class="biblio-table" id="emprestimosTable">
+            <thead>
+                <tr>
+                    {% set cols = [
+                        ('id_feedback', 'ID'),
+                        ('id_livro','ID Livro'),
+                        ('classificacao', 'Nota'),
+                        ('comentario','Reação'),
+                        ('data_feedback','Data'),
+                        ('acao','Ações')
+                    ] %}
+                    {% for col_key, col_label in cols %}
+                      {% if (col_key == 'nome_requisitante' and not session.get('is_admin')) 
+                      or (col_key == 'acao' and session.get('is_admin')) %}
+
+                       {% elif col_key == 'acao' %}
+                             <th>{{ col_label }}</th> 
+                         {% else %}
+                          {% set next_dir = 'desc' if (sort_by == col_key and order == 'asc') else 'asc' %}
+                        <th class="sortable">
+                            <a href="{{ url_for('feedbacks.feedbacks',  q=search or '',  estado=situacao,
+                           data_de=data_de,  data_ate=data_ate, per_page=per_page, sort=col_key,dir=next_dir) }}" 
+                               style="text-decoration: none; color: inherit; display: block;">
+                                {{ col_label }}
+                                <span class="sort-icon">
+                                    {% if sort_by == col_key %}
+                                        {{ '▲' if order == 'asc' else '▼' }}
+                                    {% else %}
+                                        ⇅
+                                    {% endif %}
+                                </span>
+                            </a>
+                        </th>
+                         {% endif %}
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in feedbacks %}
+                <tr class="data-row">
+                    <td><strong>{{ f.id_feedback}}</strong></td>
+                      <td>{{f.id_livro}}</td>
+                      <td>{{f.classificacao}}</td>
+                      {% if f.comentario and f.comentario | trim %}
+                      <td>{{f.comentario}}</td>
+                      {% else %}
+                      <td>-------</td>
+                      {% endif %}
+                      <td>{{f.data_feedback}}</td>
+                      {# Mostra o botão apenas se NÃO for admin e se o feedback pertencer ao utilizador atual #}
+    {% if not session.get('is_admin') and f.id_requisitante == session.get('user_id') %}
+        <td><a href="">Alterar</a></td>
+
+    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-message">Não existem pagamentos registados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Rodapé de Paginação -->
+    <div class="table-footer">
+        <span id="paginationInfo">A mostrar {{ start_idx }} a {{ end_idx }} de {{ total_items }}</span>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+                <a href="{{ url_for('feedbacks.feedbacks', q=search, per_page=per_page, sort=sort_by, dir=order, page=page-1) }}" 
+                   class="btn-clear">Anterior</a>
+            {% else %}
+                <button type="button" disabled>Anterior</button>
+            {% endif %}
+
+            {% if page < total_pages %}
+                <a href="{{ url_for('feedbacks.feedbacks', q=search, per_page=per_page, sort=sort_by, dir=order, page=page+1) }}" 
+                   class="btn-clear">Seguinte</a>
+            {% else %}
+                <button type="button" disabled>Seguinte</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

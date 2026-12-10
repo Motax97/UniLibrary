@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block content %}
+ <link rel="stylesheet" href="../static/css/tabelas.css">
+ 
+<div class="main-content">
+    <div class="page-header">
+        <h2>Multas</h2>
+        <p>Gestão e registo de multas da biblioteca.</p>
+    </div>
+
+    <!-- Barra de Ferramentas via Formulário GET -->
+    <form method="get" action="{{ url_for('multas.multas') }}" class="filters-bar">
+        <input type="hidden" name="sort" value="{{ sort_by }}">
+        <input type="hidden" name="dir" value="{{ order }}">
+
+        <div class="filter-group search-group">
+            <label for="searchInput">Pesquisar</label>
+            <input type="text" id="searchInput" name="q" value="{{ search }}" 
+                   placeholder="ID, Requisitante ou Livro...">
+        </div>
+
+       <!-- Filtro de Estado -->
+<div class="filter-group">
+    <label for="statusFilter">Estado</label>
+    <select id="statusFilter" name="situacao">
+        <option value="todos" {% if estado == 'todos' %}selected{% endif %}>Todos os estados</option>
+        <option value="devolvido" {% if estado == 'devolvido' %}selected{% endif %}>Pago</option>
+        <option value="pendente" {% if estado == 'pendente' %}selected{% endif %}>Não pago</option>
+    </select>
+</div>
+
+<!-- Filtro Data (de) -->
+<div class="filter-group">
+    <label for="dateFrom">Requisição (de)</label>
+    <input type="date" id="dateFrom" name="data_de" value="{{ data_de }}">
+</div>
+
+<!-- Filtro Data (até) -->
+<div class="filter-group">
+    <label for="dateTo">Requisição (até)</label>
+    <input type="date" id="dateTo" name="data_ate" value="{{ data_ate }}">
+</div>
+
+        <div class="filter-group">
+            <label for="pageSizeSelect">N.º resultados</label>
+            <select id="pageSizeSelect" name="per_page" onchange="this.form.submit()">
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                <option value="25" {% if per_page == 25 %}selected{% endif %}>25</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+            </select>
+        </div>
+
+      <div class="filter-group filter-actions">
+    <button type="submit" class="btn-edit">Filtrar</button>
+    <a href="{{ url_for('multas.multas') }}" id="clearFilters" class="btn-clear">Limpar</a>
+</div>
+
+    </form>
+
+    <!-- Tabela -->
+    <div class="table-container">
+        <table class="biblio-table" id="emprestimosTable">
+            <thead>
+                <tr>
+                    {% set cols = [
+                        ('id_multa', 'ID'),
+                        ('id_emprestimo','ID Empréstimo'),
+                        ('Atraso','Atraso'),
+                        ('valor','Valor a pagar'),
+                        ('estado', 'Situação'),
+                        ('acao','Ações')
+                    ] %}
+                    {% for col_key, col_label in cols %}
+                      {% if (col_key == 'nome_requisitante' and not session.get('is_admin')) 
+                      or (col_key == 'acao' and session.get('is_admin')) %}
+
+                       {% elif col_key == 'acao' %}
+                             <th>{{ col_label }}</th> 
+                         {% else %}
+                          {% set next_dir = 'desc' if (sort_by == col_key and order == 'asc') else 'asc' %}
+                        <th class="sortable">
+                            <a href="{{ url_for('multas.multas',  q=search or '',  estado=situacao,
+                           data_de=data_de,  data_ate=data_ate, per_page=per_page, sort=col_key,dir=next_dir) }}" 
+                               style="text-decoration: none; color: inherit; display: block;">
+                                {{ col_label }}
+                                <span class="sort-icon">
+                                    {% if sort_by == col_key %}
+                                        {{ '▲' if order == 'asc' else '▼' }}
+                                    {% else %}
+                                        ⇅
+                                    {% endif %}
+                                </span>
+                            </a>
+                        </th>
+                         {% endif %}
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in multas %}
+                <tr class="data-row">
+                    <td><strong>{{ m.id_multa}}</strong></td>
+                      <td>{{m.id_emprestimo}}</td>
+                      <td>{{m.atraso}} dias</td>
+                      <td>{{m.valor}} €</td>
+                    <td>  {% if m.situacao == 'Pago' %}
+                            <span class="badge badge-devolvido">Pago</span>
+                        {% else %}
+                            <span class="badge badge-pendente">Não pago</span>
+                        {% endif %}</td>
+                        {% if not session.get('is_admin') %}
+                          <td>
+            {% if m.estado != 'Devolvido' %}
+                     <button type="button" class="btn-pagar" onclick="abrirModalPagamento('{{ m.id_multa }}', '{{ m.valor }}')">
+        Pagar
+    </button>
+    {% else %}
+
+    {% endif %}
+          </td>
+          {% endif %}
+                   
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="empty-message">Não existem multas registadas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Rodapé de Paginação -->
+    <div class="table-footer">
+        <span id="paginationInfo">A mostrar {{ start_idx }} a {{ end_idx }} de {{ total_items }}</span>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+                <a href="{{ url_for('multas.multas', q=search, per_page=per_page, sort=sort_by, dir=order, page=page-1) }}" 
+                   class="btn-clear">Anterior</a>
+            {% else %}
+                <button type="button" disabled>Anterior</button>
+            {% endif %}
+
+            {% if page < total_pages %}
+                <a href="{{ url_for('multas.multas', q=search, per_page=per_page, sort=sort_by, dir=order, page=page+1) }}" 
+                   class="btn-clear">Seguinte</a>
+            {% else %}
+                <button type="button" disabled>Seguinte</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Checkout de Pagamento -->
+<div id="modalPagamento" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+    <div style="background:#fff; width:90%; max-width:420px; margin:8% auto; padding:25px; border-radius:8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+        <h3 style="margin-top:0;">Checkout de Pagamento</h3>
+        
+        <form action="{{ url_for('pagamentos.registar_pagamento') }}" method="POST">
+            <div style="margin-bottom: 12px;">
+                <label><strong>ID da Multa:</strong></label>
+                <input type="text" id="modal_id_multa" name="id_multa" readonly style="width:100%; padding:6px; background:#f4f4f4; border:1px solid #ccc;">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label><strong>Valor a Pagar (€):</strong></label>
+                <input type="text" id="modal_valor" name="valor" readonly style="width:100%; padding:6px; background:#f4f4f4; border:1px solid #ccc;">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label><strong>Data de Pagamento:</strong></label>
+                <input type="date" id="modal_data" name="data_pagamento" required style="width:100%; padding:6px; border:1px solid #ccc;">
+            </div>
+
+            <div style="margin-bottom: 12px;">
+                <label><strong>Método de Pagamento:</strong></label>
+                <select id="modal_metodo" name="metodo" onchange="alternarMultibanco()" required style="width:100%; padding:6px; border:1px solid #ccc;">
+                    <option value="Numerário">Numerário</option>
+                    <option value="Multibanco">Multibanco</option>
+                </select>
+            </div>
+
+            <!-- Campo visível apenas quando se seleciona Multibanco -->
+            <div id="bloco_multibanco" style="display:none; margin-bottom: 15px; padding: 10px; background: #eef6ff; border-radius: 5px;">
+                <label><strong>Entidade:</strong> 11249</label><br>
+                <label><strong>Referência / ID Transação:</strong></label>
+                <input type="text" id="modal_referencia" name="referencia_transacao" readonly style="width:100%; padding:6px; background:#fff; border:1px solid #b3d4fc; font-weight:bold;">
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                <button type="button" onclick="fecharModalPagamento()" style="padding:8px 14px; cursor:pointer;">Cancelar</button>
+                <button type="submit" style="padding:8px 14px; background:#28a745; color:#fff; border:none; border-radius:4px; cursor:pointer;">Confirmar Pagamento</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../static/js/multas.js"></script>
+{% endblock %}

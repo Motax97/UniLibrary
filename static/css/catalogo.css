@@ -1,0 +1,366 @@
+/* Grelha de Cartões */
+.books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+    margin-bottom: 32px;
+}
+
+/* Estilo individual de cada Cartão */
+.book-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.08);
+}
+
+/* Contentor da Capa */
+.book-cover {
+    width: 100%;
+    height: 270px;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.book-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.book-card:hover .book-cover img {
+    transform: scale(1.03); /* Ligeiro zoom suave na capa ao passar o rato */
+}
+
+/* Conteúdo de Texto do Cartão */
+.book-info {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+/* Topo com Badges e Ano organizados */
+.book-meta-top {
+    display: flex;
+    flex-wrap: wrap; /* Permite quebrar linha se os nomes das categorias forem longos */
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.badge {
+    background-color: #eff6ff;
+    color: #2563eb;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+    max-width: 110px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Corta texto muito longo com "..." para não partir o layout */
+}
+
+.book-year {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-weight: 600;
+    margin-left: auto; /* Empurra o ano sempre para a direita */
+}
+
+/* Título do Livro */
+.book-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px 0;
+    line-height: 1.35;
+    /* Limita o título a 2 linhas para manter os cartões alinhados */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Autor e Editora */
+.book-isbn {
+    font-size: 0.83rem;
+    color: #64748b;
+    margin: 0 0 4px 0; /* Espaçamento curto entre Autor e Editora */
+    line-height: 1.4;
+}
+
+.book-isbn:last-of-type {
+    margin-bottom: 16px; /* Espaço maior apenas antes do rodapé */
+}
+
+/* Rodapé do Cartão (alinhado sempre em baixo) */
+.book-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* Etiquetas de Estado (Disponível / Requisitado) */
+.status {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.status-available {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-unavailable {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+
+.book-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto; /* Empurra o rodapé para o fundo do cartão */
+    padding-top: 12px;
+    border-top: 1px solid #eee;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-filter {
+  background-color: #6f9af7; /* Azul moderno e vibrante */
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.55rem 1.25rem;
+  border: none;
+  border-radius: 8px; /* Cantos arredondados suaves */
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2); /* Sombra discreta */
+  transition: all 0.2s ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Efeito ao passar o rato */
+.btn-filter:hover {
+  background-color: #1d4ed8; /* Tom ligeiramente mais escuro */
+  transform: translateY(-1px); /* Leve elevação */
+  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+}
+
+/* Efeito ao clicar */
+.btn-filter:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+}
+
+
+.btn-outline {
+  background-color: transparent;
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.55rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.btn-outline:hover {
+  background-color: #f1f5f9;
+  color: #334155;
+  border-color: #94a3b8;
+}
+
+/* Garante que o estado "Disponível" e o botão ficam alinhados nas extremidades */
+.book-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid #f1f5f9;
+}
+
+/* Estilo do botão Requisitar */
+.btn-requisitar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: #ffffff;
+    text-decoration: none;
+    
+    /* Gradiente moderno em tons de índigo/azul */
+    background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+    border: none;
+    border-radius: 8px;
+    
+    /* Sombra suave com a cor do botão */
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.25);
+    
+    /* Transição fluida para interações */
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+/* Efeito ao passar o rato (Hover) */
+.btn-requisitar:hover {
+    background: linear-gradient(135deg, #4338ca 0%, #2563eb 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(59, 130, 246, 0.38);
+    color: #ffffff;
+}
+
+/* Efeito ao clicar (Active) */
+.btn-requisitar:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(59, 130, 246, 0.25);
+}
+
+
+/* Centragem e aspeto geral do pop-up */
+dialog#modalRequisicao {
+    margin: auto; /* Garante o posicionamento no centro do ecrã */
+    padding: 24px;
+    border: none;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 420px;
+    background-color: #ffffff;
+    color: #333333;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* Fundo escuro com ligeiro desfoque atrás do pop-up */
+dialog#modalRequisicao::backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+/* Título e texto */
+#modalRequisicao h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 1.25rem;
+    color: #111827;
+}
+
+#modalRequisicao p {
+    margin-bottom: 20px;
+    line-height: 1.5;
+    color: #4b5563;
+}
+
+/* Campo de Data */
+.campo-data {
+    margin-bottom: 20px;
+}
+
+.campo-data label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: #374151;
+}
+
+.campo-data input[type="date"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+/* Contentor e estilo dos botões */
+.botoes-modal {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.botoes-modal button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.botoes-modal button:active {
+    transform: scale(0.98);
+}
+
+.btn-cancelar {
+    background-color: #f3f4f6;
+    color: #374151;
+}
+
+.btn-cancelar:hover {
+    background-color: #e5e7eb;
+}
+
+.btn-primario {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+.btn-primario:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-sucesso {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+
+.btn-sucesso:hover {
+    background-color: #15803d;
+}

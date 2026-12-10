@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>As minhas notificações</h2>
+
+{% if notificacoes %}
+    <div class="lista-notificacoes">
+        {% for n in notificacoes %}
+            <div style="border: 1px solid #ccc; padding: 12px; margin-bottom: 10px; border-radius: 6px; background-color: {{ '#f9f9f9' if n['lida'] else '#fff3cd' }};">
+                <p style="margin: 0;"><strong>{{ n['mensagem'] }}</strong></p>
+                <small style="color: #666;">{{ n['data_criacao'] }}</small>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>Não tens notificações de momento.</p>
+{% endif %}
+{% endblock %}

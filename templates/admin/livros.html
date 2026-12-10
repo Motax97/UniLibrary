@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block content %}
+ <link rel="stylesheet" href="../static/css/tabelas.css">
+
+<div class="main-content">
+    <div class="page-header">
+        <h2>Livros</h2>
+        <p>Gestão e registo de livros da biblioteca.</p>
+    </div>
+
+    <!-- Barra de Ferramentas via Formulário GET -->
+    <form method="get" action="{{ url_for('admin.admin_livros') }}" class="filters-bar">
+        <input type="hidden" name="sort" value="{{ sort_by }}">
+        <input type="hidden" name="dir" value="{{ order }}">
+
+        <div class="filter-group search-group">
+            <label for="searchInput">Pesquisar</label>
+            <input type="text" id="searchInput" name="q" value="{{ search }}" 
+                   placeholder="ID, Título ou Ano...">
+        </div>
+
+        <!-- Filtro de Categoria -->
+        <div class="filter-group">
+            <label for="categoriaFilter">Categoria</label>
+           <select name="categoria" id="filtro-categoria" onchange="aoMudarCategoria()">
+    <option value="todas" {% if categoria_selecionada == 'todas' %}selected{% endif %}>
+        Todas as categorias
+    </option>
+    {% for cat in categorias %}
+        <option value="{{ cat }}" {% if categoria_selecionada == cat %}selected{% endif %}>
+            {{ cat }}
+        </option>
+    {% endfor %}
+</select>
+        </div>
+         <div class="filter-group">
+            <label for="categoriaFilter">Subcategoria</label>
+        <select name="subcategoria" id="filtro-subcategoria" onchange="aoMudarSubcategoria()"
+        {% if not categoria_selecionada or categoria_selecionada == 'todas' %}disabled{% endif %}>
+    <option value="todas">Todas as subcategorias</option>
+    {% for sub in subcategorias %}
+        <option value="{{ sub }}" {% if subcategoria_selecionada == sub %}selected{% endif %}>
+            {{ sub }}
+        </option>
+    {% endfor %}
+</select>
+        </div>
+        <!-- Filtro N.º de resultados -->
+        <div class="filter-group">
+            <label for="pageSizeSelect">N.º resultados</label>
+            <select id="pageSizeSelect" name="per_page" onchange="this.form.submit()">
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                <option value="25" {% if per_page == 25 %}selected{% endif %}>25</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+            </select>
+        </div>
+
+        <div class="filter-group filter-actions">
+    <button type="submit" class="btn-edit">Filtrar</button>
+    <a href="{{ url_for('admin.admin_livros') }}" id="clearFilters" class="btn-clear">Limpar</a>
+</div>
+    </form>
+
+    <!-- Tabela -->
+    <div class="table-container">
+        <table class="biblio-table" id="livrosTable">
+            <thead>
+                <tr>
+                    {% set cols = [
+                        ('id_livro', 'ID'),
+                        ('titulo', 'Título'),
+                        ('categoria', 'Categoria'),
+                        ('subcategoria','Subcategoria'),
+                        ('ano', 'Ano')
+                    ] %}
+                    {% for col_key, col_label in cols %}
+                        {% set next_dir = 'desc' if (sort_by == col_key and order == 'asc') else 'asc' %}
+                        <th class="sortable">
+                            <a href="{{ url_for('admin.admin_livros',  q=search or '', 
+                    categoria=categoria_selecionada or 'todas', 
+                    subcategoria=subcategoria_selecionada or 'todas', 
+                    per_page=per_page, 
+                    sort=col_key, 
+                    dir=next_dir) }}" style="text-decoration: none; color: inherit; display: block;">
+                                {{ col_label }}
+                                <span class="sort-icon">
+                                    {% if sort_by == col_key %}
+                                        {{ '▲' if order == 'asc' else '▼' }}
+                                    {% else %}
+                                        ⇅
+                                    {% endif %}
+                                </span>
+                            </a>
+                        </th>
+                    {% endfor %}
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in livros %}
+                <tr class="data-row">
+                    <td><strong>{{ l.id_livro }}</strong></td>
+                    <td>{{ l.titulo }}</td>
+                    <td>{{ l.categoria }}</td>
+                    <td>{{l.subcategoria }}</td>
+                    <td>{{ l.ano }}</td>
+                       <td class="actions-cell">
+                         <!-- Substitua o link atual por um botão ou previna o comportamento padrão -->
+                     <button type="button" class="btn-edit" title="Editar"  onclick="abrirModalCopias('{{ l.id_livro }}', '{{ l.titulo }}')">Editar</button>
+
+                          <a href="" class="btn-delete" title="Remover">Remover</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-message">Não existem livros registados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Rodapé de Paginação -->
+    <div class="table-footer">
+        <span id="paginationInfo">A mostrar {{ start_idx }} a {{ end_idx }} de {{ total_registos }}</span>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+                <a href="{{ url_for('admin.admin_livros', q=search, categoria=categoria, per_page=per_page, sort=sort_by, dir=order, page=page-1) }}" 
+                   class="btn-clear">Anterior</a>
+            {% else %}
+                <button type="button" disabled>Anterior</button>
+            {% endif %}
+
+            {% if page < total_pages %}
+                <a href="{{ url_for('admin.admin_livros', q=search, categoria=categoria, per_page=per_page, sort=sort_by, dir=order, page=page+1) }}" 
+                   class="btn-clear">Seguinte</a>
+            {% else %}
+                <button type="button" disabled>Seguinte</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+<div id="modalCopias" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 750px;">
+        <div class="modal-header">
+            <h2 id="modalTitulo">Cópias do Livro</h2>
+            <span class="close-btn" onclick="fecharModalCopias()">&times;</span>
+        </div>
+        
+        <div class="modal-body">
+            <!-- Barra de Pesquisa -->
+            <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <input type="text" id="inputFiltroCopias" placeholder="Filtrar por ID, estado ou exemplar..." 
+                       onkeyup="filtrarCopias()" 
+                       style="padding: 8px; width: 60%; border: 1px solid #ccc; border-radius: 4px;">
+                <span id="infoTotalCopias" style="font-size: 0.9em; color: #666;"></span>
+            </div>
+
+            <!-- Tabela com Cabeçalhos Ordenáveis -->
+            <table class="books-table" id="tabelaCopias" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color: #f4f6f9; cursor: pointer; user-select: none;">
+                        <th onclick="alterarOrdenacao('id_copia_livro')">ID Cópia ↕</th>
+                        <th onclick="alterarOrdenacao('estado')">Estado ↕</th>
+                        <th onclick="alterarOrdenacao('numero_exemplar')">Nº Exemplar ↕</th>
+                        <th onclick="alterarOrdenacao('disponivel')">Disponibilidade ↕</th>
+                        <th style="cursor: default;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="listaCopiasBody"></tbody>
+            </table>
+
+            <!-- Controlos de Paginação -->
+            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <button id="btnPaginaAnterior" onclick="mudarPagina(-1)" class="btn">Anterior</button>
+                <span id="indicadorPagina">Página 1 de 1</span>
+                <button id="btnPaginaSeguinte" onclick="mudarPagina(1)" class="btn">Seguinte</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../static/js/livros.js"></script>
+{% endblock %}
+
